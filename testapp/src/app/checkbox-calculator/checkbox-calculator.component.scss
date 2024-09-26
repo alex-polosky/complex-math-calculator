@@ -1,0 +1,41 @@
+.checkbox-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+.checkbox-label {
+    display: inline-block;
+    transform: translate(-10px, -10px) rotate(-45deg);
+    margin-right: -5px;
+    color: #000;
+}
+
+.result-box, .input-box {
+    font-size: 18px;
+    padding: 10px;
+    border: 1px solid #000;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.result-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.result-label {
+    margin-right: 10px;
+    font-weight: bold;
+}
+
+.input-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+}
