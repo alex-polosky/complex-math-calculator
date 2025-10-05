@@ -14,8 +14,18 @@
 .bit-container {
     display: flex;
     justify-content: center;
+    align-items: flex-end;
     margin-bottom: 20px;
     gap: 2px;
+}
+
+.decimal-point {
+    font-size: 36px;
+    font-weight: bold;
+    padding: 0 8px;
+    align-self: flex-end;
+    line-height: 1;
+    padding-bottom: 8px;
 }
 
 .bit-cell {

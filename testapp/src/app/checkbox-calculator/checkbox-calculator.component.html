@@ -2,7 +2,8 @@
     <mat-spinner></mat-spinner>
 </div>
 
-<h1 style="text-align: center;">BASE (-1 + i) Checkbox Calculator</h1>
+<h1 style="text-align: center;">Complex Binary Number System Checkbox Playground</h1>
+<h2 style="text-align: center;">Base (-1 + i)</h2>
 
 <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 20px;">
     <mat-form-field appearance="fill" style="width: 150px;">
@@ -21,13 +22,15 @@
 </div>
 
 <div class="bit-container">
-    <div class="bit-cell"
-         *ngFor="let power of BASE_POWERS; let i = index"
-         [class.group-background]="Math.floor((numPositive - 1 - i + 4) / 4) % 2 === 0"
-         (click)="toggleBit(i)">
-        <div class="bit-label">{{ numPositive - 1 - i }}</div>
-        <div class="bit-value">{{ checkboxes[i] ? '1' : '0' }}</div>
-    </div>
+    <ng-container *ngFor="let power of BASE_POWERS; let i = index">
+        <div class="bit-cell"
+             [class.group-background]="Math.floor((numPositive - 1 - i + 4) / 4) % 2 === 0"
+             (click)="toggleBit(i)">
+            <div class="bit-label">{{ numPositive - 1 - i }}</div>
+            <div class="bit-value">{{ checkboxes[i] ? '1' : '0' }}</div>
+        </div>
+        <div *ngIf="numPositive - 1 - i === 0" class="decimal-point">.</div>
+    </ng-container>
 </div>
 
 <table mat-table [dataSource]="resultsData" class="mat-elevation-z8" style="min-width: 600px; margin: 20px auto 0 auto;">
@@ -38,7 +41,7 @@
 
     <ng-container matColumnDef="value">
         <th mat-header-cell *matHeaderCellDef>Value</th>
-        <td mat-cell *matCellDef="let row" style="min-width: 200px">{{ row.value }}</td>
+        <td mat-cell *matCellDef="let row" style="min-width: 200px; font-family: 'Courier New', Courier, monospace">{{ row.value }}</td>
     </ng-container>
 
     <tr mat-header-row *matHeaderRowDef="['label', 'value']"></tr>
