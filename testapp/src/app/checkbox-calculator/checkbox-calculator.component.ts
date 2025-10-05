@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatGridListModule } from '@angular/material/grid-list';
 import { MatInputModule } from '@angular/material/input';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatTableModule } from '@angular/material/table';
@@ -13,7 +14,7 @@ import { ComplexCalculatorService } from '../services/complex-calculator.service
 @Component({
   selector: 'app-checkbox-calculator',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, MatCheckboxModule, MatTableModule, MatSpinner],
+  imports: [CommonModule, FormsModule, MatButtonModule, MatFormFieldModule, MatGridListModule, MatInputModule, MatCheckboxModule, MatTableModule, MatSpinner],
   templateUrl: './checkbox-calculator.component.html',
   styleUrls: ['./checkbox-calculator.component.scss']
 })
