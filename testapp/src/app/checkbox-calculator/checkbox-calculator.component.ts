@@ -2,12 +2,13 @@ import { Component } from '@angular/core';
 import * as math from 'mathjs';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { MatButtonModule } from '@angular/material/button'; // Add this import
-import { MatFormFieldModule } from '@angular/material/form-field'; // Add this import
-import { MatInputModule } from '@angular/material/input'; // Add this import
-import { MatCheckboxModule } from '@angular/material/checkbox'; // Add this import
-import { MatTableModule } from '@angular/material/table'; // Add this import
-import { MatSpinner } from '@angular/material/progress-spinner'; // Add this import
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatTableModule } from '@angular/material/table';
+import { MatSpinner } from '@angular/material/progress-spinner';
+import { ComplexCalculatorService } from '../services/complex-calculator.service';
 
 @Component({
   selector: 'app-checkbox-calculator',
@@ -17,63 +18,59 @@ import { MatSpinner } from '@angular/material/progress-spinner'; // Add this imp
   styleUrls: ['./checkbox-calculator.component.scss']
 })
 export class CheckboxCalculatorComponent {
-  BASE = math.complex(-1, 1);
   numCheckboxes = 20;
-  numPositive = 3;
-  zeroPrecision = 1e-12;
-  nearPrecision = 1e13;
-  BASE_POWERS: any[] = [];
+  numPositive = 4;  // Updated to match Python reference (powers 3,2,1,0)
+  numNegative = 16; // Updated to match Python reference (powers -1 to -16)
   checkboxes: boolean[] = Array(this.numCheckboxes).fill(false);
   result: string = '0';
   difference: string = '0';
+  absoluteDistance: string = '0';
   loading: boolean = false;
   inputComplex: string = '';
+  BASE_POWERS: math.Complex[] = [];
 
-  constructor() {
+  constructor(private calculatorService: ComplexCalculatorService) {
+    this.updatePrecision();
+  }
+
+  updatePrecision() {
+    this.numCheckboxes = this.numPositive + this.numNegative;
+    this.checkboxes = Array(this.numCheckboxes).fill(false);
     this.generateBasePowers();
+    this.calculateResult();
   }
 
   generateBasePowers() {
-    for (let n = this.numPositive + 1; n >= -(this.numCheckboxes - this.numPositive - 1); n--) {
-      this.BASE_POWERS.push(math.pow(this.BASE, n));
+    const BASE = math.complex(-1, 1);
+    this.BASE_POWERS = [];
+    // Generate powers from numPositive-1 (e.g., 3) down to -numNegative (e.g., -16)
+    for (let n = this.numPositive - 1; n >= -this.numNegative; n--) {
+      this.BASE_POWERS.push(math.pow(BASE, n) as math.Complex);
     }
   }
 
   clampValue(value: number): number {
-    if (Math.abs(value) <= this.zeroPrecision) {
-      return 0;
-    }
-    const roundedValue = Math.round(value * this.nearPrecision) / this.nearPrecision;
-    if (Math.abs(roundedValue - value) < this.zeroPrecision) {
-      return roundedValue;
-    }
-    return value;
+    return this.calculatorService.clampValue(value);
   }
 
   calculateResult() {
-    let result = math.complex(0, 0);
-    this.checkboxes.forEach((checked, index) => {
-      if (checked) {
-        result = math.add(result, math.pow(this.BASE, index - this.numPositive)) as math.Complex;
-      }
-    });
-    const realPart = this.clampValue(result.re);
-    const imagPart = this.clampValue(result.im);
-    this.result = `${realPart} + ${imagPart}i`;
-  }
+    // Build coefficients from checkboxes (highest power first)
+    const coeffs = this.checkboxes.map((checked, index) => ({
+      k: (this.numPositive - 1) - index,  // Maps index 0 to power 3, index 1 to power 2, etc.
+      a_k: checked ? 1 : 0
+    }));
 
-  calculateDifference(inputComplex: any, resultComplex: any) {
-    const difference = math.subtract(inputComplex, resultComplex);
-    const realDiff = this.clampValue(difference.re);
-    const imagDiff = this.clampValue(difference.im);
-    this.difference = `${realDiff} + ${imagDiff}i`;
+    const resultComplex = this.calculatorService.reconstructNumber(coeffs);
+    this.result = this.calculatorService.formatComplex(resultComplex);
   }
 
   processInput() {
     this.loading = true;
     let targetComplex;
     try {
-      targetComplex = math.complex(this.inputComplex);
+      // Replace 'j' with 'i' to support both notations
+      const normalizedInput = this.inputComplex.replace(/j/g, 'i');
+      targetComplex = math.complex(normalizedInput);
     } catch (error) {
       alert('Please enter a valid complex number.');
       this.loading = false;
@@ -81,62 +78,26 @@ export class CheckboxCalculatorComponent {
     }
 
     setTimeout(() => {
-      const closestBinary = this.findClosestRepresentation(targetComplex);
-      this.checkboxes = closestBinary.map(bit => bit === 1);
+      const coeffs = this.calculatorService.findClosestRepresentation(
+        targetComplex,
+        this.numPositive,
+        this.numNegative
+      );
+
+      // Convert coefficients to checkbox states
+      // Coeffs are ordered from highest to lowest power
+      this.checkboxes = coeffs.map(c => c.a_k === 1);
+
       this.loading = false;
-      this.calculateResult();
-      const resultComplex = this.binaryToComplex(closestBinary);
-      this.calculateDifference(targetComplex, resultComplex);
+
+      const resultComplex = this.calculatorService.reconstructNumber(coeffs);
+      this.result = this.calculatorService.formatComplex(resultComplex);
+
+      const difference = math.subtract(targetComplex, resultComplex) as math.Complex;
+      this.difference = this.calculatorService.formatComplex(difference);
+
+      const absDistance = math.abs(difference);
+      this.absoluteDistance = absDistance.toString();
     }, 100);
-  }
-
-  binaryToComplex(binaryRepresentation: number[]) {
-    let result = math.complex(0, 0);
-    binaryRepresentation.forEach((bit, index) => {
-      if (bit === 1) {
-        result = math.add(result, this.BASE_POWERS[index]);
-      }
-    });
-    return result;
-  }
-
-  findClosestRepresentation(target: any) {
-    const M = 4;
-    const abs_base = math.abs(this.BASE);
-    let abs_target = math.abs(target);
-    let n = abs_target === 0 ? 0 : math.floor(math.log(abs_target * M) / math.log(abs_base as any)) + 1;
-
-    const queue: {
-        residual: any;
-        coeffs: {
-            k: number;
-            a_k: number;
-        }[];
-        idx: number;
-    }[] = [{ residual: target, coeffs: [], idx: 0 }];
-    let bestCoefficients = null;
-    let min_error = Infinity;
-
-    while (queue.length > 0) {
-      let { residual, coeffs, idx } = queue.shift()!;
-      if (idx >= this.BASE_POWERS.length) {
-        const error = math.abs(residual);
-        if (error < min_error) {
-          min_error = error;
-          bestCoefficients = [...coeffs];
-        }
-        continue;
-      }
-
-      const bPower = this.BASE_POWERS[idx];
-      queue.push({ residual, coeffs: [...coeffs, { k: (this.numPositive + 1) - idx, a_k: 0 }], idx: idx + 1 });
-      queue.push({ residual: math.subtract(residual, bPower), coeffs: [...coeffs, { k: (this.numPositive + 1) - idx, a_k: 1 }], idx: idx + 1 });
-    }
-
-    if (bestCoefficients == null) {
-      throw new Error("Cannot represent the number with the given precision.");
-    }
-
-    return bestCoefficients.slice(1).map(x => x.a_k);
   }
 }

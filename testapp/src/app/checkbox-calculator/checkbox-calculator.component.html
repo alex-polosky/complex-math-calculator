@@ -2,15 +2,26 @@
 
 <mat-spinner *ngIf="loading" style="margin-bottom: 20px;"></mat-spinner>
 
+<div class="precision-controls" style="margin-bottom: 20px;">
+    <mat-form-field appearance="fill" style="margin-right: 10px; width: 150px;">
+        <mat-label>Positive Precision</mat-label>
+        <input matInput type="number" [(ngModel)]="numPositive" (ngModelChange)="updatePrecision()" min="1">
+    </mat-form-field>
+    <mat-form-field appearance="fill" style="width: 150px;">
+        <mat-label>Negative Precision</mat-label>
+        <input matInput type="number" [(ngModel)]="numNegative" (ngModelChange)="updatePrecision()" min="0">
+    </mat-form-field>
+</div>
+
 <mat-form-field appearance="fill" class="input-container">
     <mat-label>Enter a complex number (e.g. 0.5 + 0.5i)</mat-label>
-    <input matInput type="text" [(ngModel)]="inputComplex">
+    <input matInput type="text" [(ngModel)]="inputComplex" (keyup.enter)="processInput()">
 </mat-form-field>
 <button mat-raised-button color="primary" (click)="processInput()" style="margin-left: 10px;">Process</button>
 
 <div class="checkbox-container">
     <mat-checkbox *ngFor="let power of BASE_POWERS; let i = index" [(ngModel)]="checkboxes[i]" (change)="calculateResult()">
-        <span class="checkbox-label">{{ i - numPositive }}</span>
+        <span class="checkbox-label">{{ numPositive - 1 - i }}</span>
     </mat-checkbox>
 </div>
 
@@ -24,10 +35,15 @@
     <div class="result-box">{{ difference }}</div>
 </div>
 
+<div class="result-container">
+    <div class="result-label">Absolute distance from target:</div>
+    <div class="result-box">{{ absoluteDistance }}</div>
+</div>
+
 <table mat-table [dataSource]="BASE_POWERS" class="mat-elevation-z8" style="width: 100%; margin-top: 20px;">
     <ng-container matColumnDef="power">
         <th mat-header-cell *matHeaderCellDef> BASE**[n] </th>
-        <td mat-cell *matCellDef="let power; let i = index"> {{ i - numPositive }} </td>
+        <td mat-cell *matCellDef="let power; let i = index"> {{ numPositive - 1 - i }} </td>
     </ng-container>
 
     <ng-container matColumnDef="real">
