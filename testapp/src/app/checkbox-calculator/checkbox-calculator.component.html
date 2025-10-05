@@ -1,4 +1,4 @@
-<h1>BASE (-1 + i) Checkbox Calculator</h1>
+<h1 style="text-align: center;">BASE (-1 + i) Checkbox Calculator</h1>
 
 <mat-spinner *ngIf="loading" style="margin-bottom: 20px;"></mat-spinner>
 
@@ -21,7 +21,7 @@
 <div class="bit-container">
     <div class="bit-cell"
          *ngFor="let power of BASE_POWERS; let i = index"
-         [class.group-background]="Math.floor(i / 4) % 2 === 1"
+         [class.group-background]="Math.floor((numPositive - 1 - i + 4) / 4) % 2 === 0"
          (click)="toggleBit(i)">
         <div class="bit-label">{{ numPositive - 1 - i }}</div>
         <div class="bit-value">{{ checkboxes[i] ? '1' : '0' }}</div>
