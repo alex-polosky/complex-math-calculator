@@ -18,9 +18,10 @@ import { ComplexCalculatorService } from '../services/complex-calculator.service
   styleUrls: ['./checkbox-calculator.component.scss']
 })
 export class CheckboxCalculatorComponent {
-  numCheckboxes = 20;
-  numPositive = 4;  // Updated to match Python reference (powers 3,2,1,0)
-  numNegative = 16; // Updated to match Python reference (powers -1 to -16)
+  Math = Math;  // Make Math available in template
+  numCheckboxes = 16;
+  numPositive = 1;  // Updated to match Python reference (powers 3,2,1,0)
+  numNegative = 15; // Updated to match Python reference (powers -1 to -16)
   checkboxes: boolean[] = Array(this.numCheckboxes).fill(false);
   result: string = '0';
   difference: string = '0';
@@ -36,6 +37,11 @@ export class CheckboxCalculatorComponent {
 
   constructor(private calculatorService: ComplexCalculatorService) {
     this.updatePrecision();
+  }
+
+  toggleBit(index: number) {
+    this.checkboxes[index] = !this.checkboxes[index];
+    this.calculateResult();
   }
 
   updatePrecision() {
