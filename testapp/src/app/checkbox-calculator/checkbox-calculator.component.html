@@ -23,8 +23,8 @@
             <button mat-raised-button color="primary" (click)="processInput()" style="margin-top: -16px;">Process</button>
         </div>
     </mat-grid-tile>
-    <mat-grid-tile colspan="2" rowspan="9">
-        <table mat-table [dataSource]="BASE_POWERS" class="mat-elevation-z8" style="min-width: 300px;">
+    <mat-grid-tile colspan="2" rowspan="12">
+        <table mat-table [dataSource]="BASE_POWERS" class="mat-elevation-z8" style="min-width: 300px; align-self: start; margin-top: 10px;">
             <ng-container matColumnDef="power">
                 <th mat-header-cell *matHeaderCellDef> (-1 + 1i) ^ n </th>
                 <td mat-cell *matCellDef="let power; let i = index" style="font-family: 'Courier New', Courier, monospace;"> {{ numPositive - 1 - i }} </td>
