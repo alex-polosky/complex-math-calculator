@@ -2,8 +2,8 @@
 
 <mat-spinner *ngIf="loading" style="margin-bottom: 20px;"></mat-spinner>
 
-<div class="precision-controls" style="margin-bottom: 20px;">
-    <mat-form-field appearance="fill" style="margin-right: 10px; width: 150px;">
+<div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 20px;">
+    <mat-form-field appearance="fill" style="width: 150px;">
         <mat-label>Positive Precision</mat-label>
         <input matInput type="number" [(ngModel)]="numPositive" (ngModelChange)="updatePrecision()" min="1">
     </mat-form-field>
@@ -11,13 +11,12 @@
         <mat-label>Negative Precision</mat-label>
         <input matInput type="number" [(ngModel)]="numNegative" (ngModelChange)="updatePrecision()" min="0">
     </mat-form-field>
+    <mat-form-field appearance="fill" style="width: 350px;" class="input-container">
+        <mat-label>Enter a complex number (e.g. 0.5 + 0.5i)</mat-label>
+        <input matInput type="text" [(ngModel)]="inputComplex" (keyup.enter)="processInput()">
+    </mat-form-field>
+    <button mat-raised-button color="primary" (click)="processInput()" style="margin-top: -16px;">Process</button>
 </div>
-
-<mat-form-field appearance="fill" class="input-container">
-    <mat-label>Enter a complex number (e.g. 0.5 + 0.5i)</mat-label>
-    <input matInput type="text" [(ngModel)]="inputComplex" (keyup.enter)="processInput()">
-</mat-form-field>
-<button mat-raised-button color="primary" (click)="processInput()" style="margin-left: 10px;">Process</button>
 
 <div class="checkbox-container">
     <mat-checkbox *ngFor="let power of BASE_POWERS; let i = index" [(ngModel)]="checkboxes[i]" (change)="calculateResult()">
@@ -25,35 +24,35 @@
     </mat-checkbox>
 </div>
 
-<div class="result-container">
-    <div class="result-label">Sum of selected powers:</div>
-    <div class="result-box">{{ result }}</div>
-</div>
+<table mat-table [dataSource]="resultsData" class="mat-elevation-z8" style="min-width: 800px; margin: 20px auto 0 auto;">
+    <ng-container matColumnDef="label">
+        <th mat-header-cell *matHeaderCellDef>Metric</th>
+        <td mat-cell *matCellDef="let row" style="text-align: right;">{{ row.label }}</td>
+    </ng-container>
 
-<div class="result-container">
-    <div class="result-label">Difference between input and representation:</div>
-    <div class="result-box">{{ difference }}</div>
-</div>
+    <ng-container matColumnDef="value">
+        <th mat-header-cell *matHeaderCellDef>Value</th>
+        <td mat-cell *matCellDef="let row" style="min-width: 200px">{{ row.value }}</td>
+    </ng-container>
 
-<div class="result-container">
-    <div class="result-label">Absolute distance from target:</div>
-    <div class="result-box">{{ absoluteDistance }}</div>
-</div>
+    <tr mat-header-row *matHeaderRowDef="['label', 'value']"></tr>
+    <tr mat-row *matRowDef="let row; columns: ['label', 'value'];"></tr>
+</table>
 
-<table mat-table [dataSource]="BASE_POWERS" class="mat-elevation-z8" style="width: 100%; margin-top: 20px;">
+<table mat-table [dataSource]="BASE_POWERS" class="mat-elevation-z8" style="min-width: 500px; margin: 20px auto 0 auto;">
     <ng-container matColumnDef="power">
-        <th mat-header-cell *matHeaderCellDef> BASE**[n] </th>
-        <td mat-cell *matCellDef="let power; let i = index"> {{ numPositive - 1 - i }} </td>
+        <th mat-header-cell *matHeaderCellDef> (-1 + 1i) ^ n </th>
+        <td mat-cell *matCellDef="let power; let i = index" style="font-family: 'Courier New', Courier, monospace;"> {{ numPositive - 1 - i }} </td>
     </ng-container>
 
     <ng-container matColumnDef="real">
         <th mat-header-cell *matHeaderCellDef> Real </th>
-        <td mat-cell *matCellDef="let power"> {{ clampValue(power.re) }} </td>
+        <td mat-cell *matCellDef="let power" style="font-family: 'Courier New', Courier, monospace;"> {{ clampValue(power.re) }} </td>
     </ng-container>
 
     <ng-container matColumnDef="imag">
         <th mat-header-cell *matHeaderCellDef> Imag </th>
-        <td mat-cell *matCellDef="let power"> {{ clampValue(power.im) }}i </td>
+        <td mat-cell *matCellDef="let power" style="font-family: 'Courier New', Courier, monospace;"> {{ clampValue(power.im) }}i </td>
     </ng-container>
 
     <tr mat-header-row *matHeaderRowDef="['power', 'real', 'imag']"></tr>

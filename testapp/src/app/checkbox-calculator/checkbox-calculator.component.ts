@@ -28,6 +28,11 @@ export class CheckboxCalculatorComponent {
   loading: boolean = false;
   inputComplex: string = '';
   BASE_POWERS: math.Complex[] = [];
+  resultsData = [
+    { label: 'Sum of selected powers:', value: '0' },
+    { label: 'Difference between input and sum:', value: '0' },
+    { label: 'Absolute distance from target:', value: '0' }
+  ];
 
   constructor(private calculatorService: ComplexCalculatorService) {
     this.updatePrecision();
@@ -62,6 +67,15 @@ export class CheckboxCalculatorComponent {
 
     const resultComplex = this.calculatorService.reconstructNumber(coeffs);
     this.result = this.calculatorService.formatComplex(resultComplex);
+    this.updateResultsData();
+  }
+
+  updateResultsData() {
+    this.resultsData = [
+      { label: 'Sum of selected powers:', value: this.result },
+      { label: 'Difference between input and sum:', value: this.difference },
+      { label: 'Absolute distance from target:', value: this.absoluteDistance }
+    ];
   }
 
   processInput() {
@@ -98,6 +112,7 @@ export class CheckboxCalculatorComponent {
 
       const absDistance = math.abs(difference);
       this.absoluteDistance = absDistance.toString();
+      this.updateResultsData();
     }, 100);
   }
 }
