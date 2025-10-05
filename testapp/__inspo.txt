@@ -1,0 +1,4 @@
+https://evanw.github.io/float-toy/
+https://float.exposed/0x3da6
+https://www.h-schmidt.net/FloatConverter/IEEE754.html
+https://bitwisecmd.com/
