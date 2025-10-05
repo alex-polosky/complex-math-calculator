@@ -1,6 +1,8 @@
-<h1 style="text-align: center;">BASE (-1 + i) Checkbox Calculator</h1>
+<div *ngIf="loading" class="loading-overlay">
+    <mat-spinner></mat-spinner>
+</div>
 
-<mat-spinner *ngIf="loading" style="margin-bottom: 20px;"></mat-spinner>
+<h1 style="text-align: center;">BASE (-1 + i) Checkbox Calculator</h1>
 
 <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 20px;">
     <mat-form-field appearance="fill" style="width: 150px;">
